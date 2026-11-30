@@ -113,6 +113,21 @@ export const blogMetadataEntries = [
     },
   },
   {
+    slug: 'how-zephyr-publishes-an-emdash-site',
+    metadata: {
+      title: 'One Immutable Version',
+      slug: 'how-zephyr-publishes-an-emdash-site',
+      date: '2026-11-17',
+      heroImage: '/images/blog/how-zephyr-publishes-an-emdash-site/two-releases-or-one-artifact.png',
+      listingImage: '/images/blog/how-zephyr-publishes-an-emdash-site/two-releases-or-one-artifact.png',
+      description: 'The Code and Content ship together',
+      authors: [],
+      tags: ['engineering', 'deployment', 'cloud', 'architecture'],
+      readingTime: 4,
+      hideHero: true,
+    },
+  },
+  {
     slug: 'infrastructureless',
     metadata: {
       title: 'The Future of Infrastructure: Beyond Serverless',
@@ -224,6 +239,22 @@ export const blogMetadataEntries = [
       authors: ['Rodrigo Yokota'],
       tags: ['mobile', 'react-native', 'deployment'],
       readingTime: 5,
+    },
+  },
+  {
+    slug: 'production-evidence-before-you-merge',
+    metadata: {
+      title: 'Build-time checks aren’t enough',
+      slug: 'production-evidence-before-you-merge',
+      date: '2026-09-29',
+      heroImage: '/images/blog/production-evidence-before-you-merge/hero.webp',
+      listingImage: '/images/blog/production-evidence-before-you-merge/hero.webp',
+      description:
+        'A remote can build, pass its checks, and still fail next to a particular host and set of remotes. Check the combination users will actually run, in production, before ordinary traffic moves.',
+      authors: ['Zack Chapple'],
+      tags: ['micro-frontends', 'module-federation', 'deployment', 'architecture'],
+      readingTime: 6,
+      hideHero: true,
     },
   },
   {

@@ -24,7 +24,7 @@ pnpm preview
 - `src/components/pages/RouteRenderer.tsx`: renders legacy route components from `docs/*.mdx` wrappers.
 - `src/router-shim.tsx`: small compatibility shim for legacy `@tanstack/react-router` imports.
 - `src/content/blog/`: canonical blog MDX source.
-- `src/content/changelog/`: canonical changelog MDX source.
+- `src/content/changelog/`: canonical changelog MDX source (platform). Plugins and Workers release notes live in `src/content/changelog-plugins/` and `src/content/changelog-workers/`.
 - `scripts/generate-rspress-content.mjs`: generates static Rspress blog/changelog route wrappers and metadata files.
 
 ## Adding A Blog Post
@@ -32,6 +32,8 @@ pnpm preview
 Use `date: YYYY-MM-DD` in the post frontmatter. Dates are parsed as UTC (see `parseLocalDate` in `src/lib/utils.ts`) so the static build and client hydration render the same day in every timezone.
 
 The blog index automatically features the **two most recent posts** (by `date`) — there is no per-post `featured` flag. Publishing a newer post promotes it into the Featured section and pushes the previous one down into the main listing. Selection lives in `src/components/pages/BlogIndexPage.tsx`.
+
+Set `hideHero: true` when the post opens with its own figure (for example an embedded film). The article page then skips the hero image, which is still the post's social image and listing card.
 
 1. Add the source MDX file:
 
@@ -95,6 +97,8 @@ docs/changelog/<slug>.mdx
 src/generated/changelog-metadata.ts
 ```
 
+For plugins and Workers release notes, and the writing rules for every entry, see [`changelog.md`](./changelog.md).
+
 ## Adding A Normal Page
 
 Keep page UI in `src/routes/` and expose it with a thin Rspress wrapper in `docs/`.
@@ -155,7 +159,7 @@ import { Route as ExampleRoute } from '../src/routes/example';
 
 Swap in a page-specific `og:image`/`twitter:image` when the page has its own social art; otherwise keep the shared `default-1200x630.png` so the page still has a social preview.
 
-Use `hideChrome: true` in frontmatter for standalone pages that should not render the global header, footer, or Intercom button.
+Use `hideChrome: true` in frontmatter for standalone pages that should not render the global header or footer.
 
 ## Adding A Standalone Lander
 
