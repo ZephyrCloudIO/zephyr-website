@@ -476,4 +476,17 @@ export const changelogMetadataEntries = [
       author: 'Zephyr Team',
     },
   },
+  {
+    slug: '2026-12-07-wrapped-akamai-account-linking-api',
+    metadata: {
+      title: 'Product Update: Zephyr Wrapped 2026, Akamai Large-Asset Storage, and API Access for Everyone',
+      date: '2026-12-07',
+      version: 'Early December 2026 Product Update',
+      summary:
+        'Your 2026 Zephyr Wrapped is here. Akamai integrations now include large-asset storage, adding a new sign-in method to your account needs a confirmation code, and programmatic API access is available to every organization.',
+      tags: ['product', 'wrapped', 'akamai', 'integrations', 'security', 'api'],
+      category: 'feature',
+      author: 'Zephyr Team',
+    },
+  },
 ] as const;
