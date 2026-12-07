@@ -1,0 +1,56 @@
+---
+title: 'Product Update: Zephyr Wrapped 2026, Akamai Large-Asset Storage, and API Access for Everyone'
+date: '2026-12-07'
+version: 'Early December 2026 Product Update'
+summary: 'Your 2026 Zephyr Wrapped is here. Akamai integrations now include large-asset storage, adding a new sign-in method to your account needs a confirmation code, and programmatic API access is available to every organization.'
+tags: ['product', 'wrapped', 'akamai', 'integrations', 'security', 'api']
+category: 'feature'
+author: 'Zephyr Team'
+---
+
+## Summary
+
+Your 2026 Zephyr Wrapped is here. Akamai integrations now include large-asset storage, adding a new sign-in method to your account needs a confirmation code, and programmatic API access is available to every organization.
+
+## Zephyr Wrapped 2026
+
+Look back at your year of shipping with Zephyr. Open **See my 2026 Wrapped** from the dashboard header to see what you and your team shipped in 2026.
+
+- See how many versions you shipped, your longest streak, your busiest month and day of the week, and a heatmap of every deploy.
+- See your stack at a glance: the bundlers and platforms you used, and how much you shipped from CI versus your own machine.
+- Find your top applications and projects, and how your work fits into your organization's year.
+- Switch to Team Wrapped for your whole organization's year.
+- Share your card with a link, post it on X, or download it as an image. You can hide names before sharing, and only organization admins can share Team Wrapped.
+
+Wrapped is available through the end of January 2027.
+
+## Large-Asset Storage for Akamai
+
+Every Akamai integration now includes large-asset storage, so files over 500 KB deploy without failing. You connect your own Akamai Object Storage bucket and a read-only Cloud Access Manager key, and Zephyr checks them before it saves the integration.
+
+- Bucket and key problems show up on the form with a clear reason, instead of creating an integration that fails later.
+- If your key is still activating, Zephyr tells you to wait for it to show Active and save again.
+- Integrations created without storage keep deploying. To edit one, add a bucket first.
+
+## Confirm Before Linking a Sign-In Method
+
+If you sign in with a new method that uses the email of an existing Zephyr account, Zephyr now asks you to confirm before connecting it. A 6-digit code goes to the account's email, and the new sign-in method is added only after you enter it.
+
+- No sign-in method is ever attached to an account based on a matching email alone.
+- You get an email whenever a sign-in method is added to or removed from your account.
+
+## Programmatic API Access for Every Organization
+
+Programmatic API access is now generally available. Personal API tokens and the API reference in the dashboard are open to every organization, with no early-access sign-up needed.
+
+## Smaller Improvements
+
+- Errors when creating an integration now stay on the form instead of disappearing with the "Creating…" message.
+- Dashboard pages keep their responsive layouts no matter which pages you opened first, and your profile pages are styled correctly again.
+
+## What This Means for Teams
+
+- Every team member can look back on their year with Zephyr and share it.
+- Akamai deployments with large files work out of the box, and setup mistakes show up when you save.
+- Accounts can't gain a new sign-in method without a confirmation from the account's email.
+- Any team can automate Zephyr with API tokens.
