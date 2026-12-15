@@ -1,0 +1,67 @@
+---
+title: 'Product Update: One-Build Mobile Releases, Clearer Build Env Labels, and a Sturdier Platform'
+date: '2026-12-15'
+version: 'Mid December 2026 Product Update'
+summary: 'React Native release builds that embed a runtime manifest now work on the first build. The build label set by ZE_ENV is now called Build Env, environments follow tags more reliably, and the platform keeps answering when parts of it are degraded.'
+tags: ['product', 'react-native', 'tags', 'environments', 'security', 'reliability']
+category: 'feature'
+author: 'Zephyr Team'
+---
+
+## Summary
+
+React Native release builds that embed a runtime manifest now work on the first build. The build label set by ZE_ENV is now called Build Env, environments follow tags more reliably, and the platform keeps answering when parts of it are degraded.
+
+## One Build per Platform for Mobile Releases
+
+If your React Native app embeds a runtime manifest for a tag or environment, the first release build for each platform now succeeds. Before, that build failed because the tag or environment had no version yet, so teams had to build twice.
+
+- Create the tag or environment, then build once per platform. The first build publishes and binds the label in one pass.
+- A label that doesn't exist yet fails with a clear "not found" error instead of falling back to another environment.
+- Requires Zephyr plugins 1.11.0 or later.
+
+## Build Env, Not "Environment"
+
+Two different things were both called "environment": the label a build carries, set with `ZE_ENV`, and the environments your application deploys to. In tag conditions, the build label is now called **Build Env**, so a rule like "Build Env is production-ios" no longer reads like it points at a deployment environment.
+
+- Existing tags keep working exactly as before. Nothing needs to be migrated.
+- With Zephyr plugins 1.11.0 or later, you can set the Build Env as `buildEnv` in your Zephyr config file instead of an environment variable.
+
+## Environments Follow the Right Tag
+
+Environments that follow a tag now track that exact tag, not any tag with the same name. Recreating a deleted tag, or renaming one, can no longer move environments that follow a different tag.
+
+- A tag that environments follow can't be deleted until they stop following it.
+- If an environment still follows a tag by an old name or a deleted tag, the environment list shows a warning with the reason, so you can pick the tag you meant.
+
+## Faster and Sturdier Under Load
+
+- Remote resolution responses are compressed again, so apps download less when they load their dependencies.
+- The API keeps answering quickly when its cache is unavailable, instead of waiting for the cache to recover.
+- Deploys load environment variables once per deploy instead of repeatedly, so they finish faster.
+
+## Tighter Access Controls
+
+- Build tokens can only publish to the application they were issued for. Requests for any other application are refused at the edge.
+- Private applications are again checked for access when their dependencies are resolved.
+- Sign-in always lands on the same account, even for older accounts that had more than one record for the same login.
+- A project role can only be given to someone who is a member of the organization.
+- Invitations that were never used now expire.
+- Asking about access to a resource you can't see now returns "not found", so it doesn't reveal that the resource exists.
+
+## Smaller Improvements
+
+- Applications with dots in their names now open their overview page, and the page loads when you refresh it.
+- Picking a different deployment under Resolved Remotes now saves its matching root URL, so the published manifest points at one deployment. To repair an environment with a mismatched pair, reselect its deployment and save.
+- Audit log entries for environment variable and dependency changes show the environment name.
+- Audit log entries for application changes show the token used instead of your name and email, and project audit logs refresh live for every entry.
+- The Zephyr side panel no longer shows an error on sites that have no application you can access.
+- Avatars stay round at every size.
+- Third-party dependencies have been updated to fix known security issues.
+
+## What This Means for Teams
+
+- Mobile teams ship a release with one build per platform instead of two.
+- Tag conditions are easier to read, and renaming or recreating a tag can't move another tag's environments.
+- Dependencies load faster and the platform stays responsive when parts of it are degraded.
+- Tokens, invites and sign-ins can only reach what they're meant to.

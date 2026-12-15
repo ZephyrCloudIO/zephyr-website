@@ -489,4 +489,17 @@ export const changelogMetadataEntries = [
       author: 'Zephyr Team',
     },
   },
+  {
+    slug: '2026-12-15-first-build-labels-build-env-reliability',
+    metadata: {
+      title: 'Product Update: One-Build Mobile Releases, Clearer Build Env Labels, and a Sturdier Platform',
+      date: '2026-12-15',
+      version: 'Mid December 2026 Product Update',
+      summary:
+        'React Native release builds that embed a runtime manifest now work on the first build. The build label set by ZE_ENV is now called Build Env, environments follow tags more reliably, and the platform keeps answering when parts of it are degraded.',
+      tags: ['product', 'react-native', 'tags', 'environments', 'security', 'reliability'],
+      category: 'feature',
+      author: 'Zephyr Team',
+    },
+  },
 ] as const;
