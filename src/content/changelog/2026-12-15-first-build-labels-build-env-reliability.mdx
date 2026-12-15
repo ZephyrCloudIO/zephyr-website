@@ -43,7 +43,7 @@ Environments that follow a tag now track that exact tag, not any tag with the sa
 ## Tighter Access Controls
 
 - Build tokens can only publish to the application they were issued for. Requests for any other application are refused at the edge.
-- Private applications are again checked for access when their dependencies are resolved.
+- Private applications are again checked for access when their dependencies are resolved. Anyone with access to a private application resolves it as before.
 - Sign-in always lands on the same account, even for older accounts that had more than one record for the same login.
 - A project role can only be given to someone who is a member of the organization.
 - Invitations that were never used now expire.
