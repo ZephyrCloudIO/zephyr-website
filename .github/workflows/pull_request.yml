@@ -2,16 +2,28 @@ name: Run on PRs
 
 on:
   pull_request:
-    types: [opened, closed, synchronize]
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
-  deployments: write # allow creating deployments
-  pull-requests: write # allow commenting on PRs
-  contents: read # minimal read access to repo, if needed
+  contents: read
+  pull-requests: write
+
+env:
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
 jobs:
   build:
+    # The merged branch build is independent of preview eligibility and cleanup.
+    if: |
+      (github.event.action == 'closed' && github.event.pull_request.merged &&
+        (github.base_ref == 'main' || github.base_ref == 'development')) ||
+      (github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository &&
+        !startsWith(github.head_ref, 'release-please--'))
     runs-on: depot-ubuntu-latest
+    concurrency:
+      group: ${{ github.event.action == 'closed' && format('release-{0}', github.run_id) || format('pr-preview-{0}', github.event.number) }}
+      cancel-in-progress: false
     env:
       PUBLIC_POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY }}
       PUBLIC_POSTHOG_HOST: ${{ secrets.PUBLIC_POSTHOG_HOST }}
@@ -19,6 +31,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Keep the default merged-branch checkout for releases.
+          ref: ${{ github.event.action != 'closed' && env.HEAD_SHA || '' }}
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -32,11 +48,15 @@ jobs:
           run_install: false
 
       - name: Install dependencies
-        run: pnpm i
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck
         if: github.event.action != 'closed'
         run: pnpm run typecheck
+
+      - name: Test preview lifecycle
+        if: github.event.action != 'closed'
+        run: node --test scripts/pr-preview.test.mjs
 
       - name: Verify generated content is up to date
         if: github.event.action != 'closed'
@@ -49,29 +69,51 @@ jobs:
             exit 1
           fi
 
-      - name: Run build for non-merged PR
-        if: github.event.action != 'closed' && github.event.pull_request.merged != true
-        id: build_non_merge
+      - name: Check live PR before publishing
+        if: github.event.action != 'closed'
+        id: preview
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/pr-preview.mjs check
+
+      - name: Build and publish to Zephyr
+        id: publish
+        if: github.event.action == 'closed' || steps.preview.outputs.current == 'true'
         env:
           ZE_SECRET_TOKEN: ${{ secrets.ZEPHYR_AUTH_TOKEN }}
+          ZE_FAIL_BUILD: 'true'
         run: |
-          if [ -z "$ZE_SECRET_TOKEN" ]; then
-            echo "::error::ZE_SECRET_TOKEN is missing. The Zephyr build requires this token; without it the deploy falls back to an interactive login prompt and hangs. (Note: secrets are not available on PRs from forks.)"
-            exit 1
-          fi
+          : "${ZE_SECRET_TOKEN:?Missing ZEPHYR_AUTH_TOKEN}"
           pnpm run build
 
-      - name: Run build for merged PR on main or development
-        if: github.event.pull_request.merged == true &&
-          github.event.action == 'closed' &&
-          (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'development')
-        id: build_merge
+      - name: Deploy and link the PR environment
+        if: steps.preview.outputs.current == 'true'
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           ZE_SECRET_TOKEN: ${{ secrets.ZEPHYR_AUTH_TOKEN }}
-        run: pnpm run build
+          ZEPHYR_SNAPSHOT: ${{ steps.publish.outputs.zephyr_snapshot }}
+        run: node scripts/pr-preview.mjs deploy
 
-      - name: Zephyr deploy summary
-        uses: ZephyrCloudIO/zephyr-preview-environment-action@30036a8a1c2031c4f6c6706d2cbc1a9b48466ae2 # main
-        id: zephyr-summary
+  cleanup:
+    if: |
+      github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'release-please--')
+    runs-on: depot-ubuntu-latest
+    timeout-minutes: 5
+    # Serialize with preview writes so a close cannot leave a late create behind.
+    concurrency:
+      group: pr-preview-${{ github.event.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.base_ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Remove the preview if the PR is still closed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ZE_SECRET_TOKEN: ${{ secrets.ZEPHYR_AUTH_TOKEN }}
+        run: node scripts/pr-preview.mjs cleanup

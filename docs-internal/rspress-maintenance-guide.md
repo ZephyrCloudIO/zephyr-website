@@ -222,6 +222,20 @@ Analytics is PostHog-only.
 - Do not add Google Analytics/GTM domains to `docs/public/_headers`.
 - If adding third-party scripts or forms, update CSP in `docs/public/_headers` intentionally.
 
+## Pull request previews
+
+[Run on PRs](../.github/workflows/pull_request.yml) builds the exact head commit on open, push, and reopen for same-repository PRs, except `release-please--*` branches. The Rspress deployment hook reports the snapshot ID. [The preview script](../scripts/pr-preview.mjs) waits for that snapshot in the newest Zephyr versions, verifies its full commit SHA, and pins `pr-<number>` to the version. One GitHub Actions comment links the verified environment and the immutable build.
+
+Closing a PR with or without merging runs cleanup from the base branch. It requires a live closed PR, the matching Actions comment and the exact environment description (for example, `ZephyrCloudIO/zephyr-website#42`). Keep these ownership markers intact. Cleanup skips missing previews and refuses default, protected, locked or production environments. A merge to `main` or `development` also publishes the merged branch independently of cleanup.
+
+### Setup and troubleshooting
+
+- The existing Actions secret `ZEPHYR_AUTH_TOKEN` supplies `ZE_SECRET_TOKEN` to the build and authenticates Zephyr API requests directly. Its identity needs publish, version read, and environment read, create, update and delete access to `zephyr-landing.zephyr-website.zephyrcloudio`. Keep a default environment configured. No `ZE_SERVER_TOKEN` or `ZE_USER_EMAIL` is required.
+- The job uses GitHub's automatic token with `contents: read` and `pull-requests: write`. Existing analytics and lander settings still apply.
+- Zephyr supplies the environment URL and TLS. No wildcard DNS record or custom domain is required.
+- If publication or assignment times out, rerun the workflow for the current head. If cleanup fails, check ownership and permissions before rerunning the close job. A reopened PR keeps its preview.
+- Run `node --test scripts/pr-preview.test.mjs` locally for offline lifecycle tests. The normal site build publishes when authenticated.
+
 ## Validation Checklist
 
 Before opening or merging a PR:

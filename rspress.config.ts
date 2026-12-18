@@ -129,6 +129,19 @@ export default defineConfig({
       defaultChangeFreq: 'weekly',
       defaultPriority: '0.6',
     }),
-    ...(process.env.ZE_DEPLOY === 'false' ? [] : [withZephyr<UserConfig>()]),
+    ...(process.env.ZE_DEPLOY === 'false'
+      ? []
+      : [
+          withZephyr<UserConfig>({
+            hooks: {
+              onDeployComplete({ snapshotId }) {
+                const output = process.env.GITHUB_OUTPUT;
+                if (output && snapshotId && !/[\r\n]/.test(snapshotId)) {
+                  fs.appendFileSync(output, `zephyr_snapshot=${snapshotId}\n`);
+                }
+              },
+            },
+          }),
+        ]),
   ],
 });
