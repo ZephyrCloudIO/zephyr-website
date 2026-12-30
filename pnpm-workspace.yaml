@@ -19,7 +19,7 @@ overrides:
   'follow-redirects@<1.16.2': '1.16.3'
   'picomatch@>=2.0.0 <2.3.2': '2.3.2'
   'picomatch@>=4.0.0 <4.0.4': '4.0.7'
-  react-router: '>=7.14.2 <8'
+  react-router: '>=7.18.5 <8'
   lodash-es: '>=4.18.0'
   postcss: '>=8.5.18'
   '@toon-format/toon@<2.3.1': '2.3.1'
